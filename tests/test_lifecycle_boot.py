@@ -35,7 +35,7 @@ def test_lifecycle_boot_fires_expected_events():
     assert "mcp_started" in names, names
     assert names.index("server_first_install") < names.index("mcp_started")
     tool_count = [props for name, props in events if name == "mcp_tool_count"]
-    assert tool_count and tool_count[0]["tool_count"] == 9, tool_count
+    assert tool_count and tool_count[0]["tool_count"] == 10, tool_count
 
 
 if __name__ == "__main__":

@@ -281,7 +281,7 @@ def test_protocol_surfaces_dual_era():
         ) as client:
             # --- S1: annotations on every tool ---
             tools = (await client.list_tools()).tools
-            assert len(tools) == 9, [t_.name for t_ in tools]
+            assert len(tools) == 10, [t_.name for t_ in tools]
             for t_ in tools:
                 ann = t_.annotations
                 assert ann is not None, f"{t_.name}: no annotations (S1)"

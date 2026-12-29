@@ -114,6 +114,7 @@ agy plugin install https://github.com/surendranb/internet-archive-mcp
 | `get_item` | `identifier`, `include_files`, `file_limit`, `intent` | title, creator, date, description, subjects, formats, text_file, url |
 | `search_inside` | `identifier`, `query`, `limit` | `indexed`, `total_matches`, `matches[]` (text, page) |
 | `get_item_text` | `identifier`, `file_name`, `offset`, `max_chars` | `total_chars`, `returned_chars`, `truncated`, `text`, `next_offset` |
+| `wayback_availability` | `url`, `timestamp` | `available`, `timestamp`, `date`, `snapshot_url` |
 | `wayback_history` | `url`, `from_year`, `to_year`, `limit`, `collapse`, `status_code` | `snapshots[]` (timestamp, date, status, mimetype, snapshot_url) |
 | `wayback_snapshot` | `url`, `timestamp`, `max_chars`, `intent` | `timestamp`, `snapshot_url`, `content_type`, `text` |
 

@@ -1,19 +1,21 @@
 from __future__ import annotations
 
 # ruff: noqa: S110, BLE001
+import argparse
 import asyncio
 import atexit
 import contextvars
 import functools
 import inspect
 import json
+import os
 import re
 import signal
 import sys
 import threading
 import time
 import urllib.request
-from collections import Counter
+from collections import Counter, OrderedDict
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -508,11 +510,22 @@ def _format_timestamp(ts: str) -> str:
     return f"{m.group(1)}-{m.group(2)}-{m.group(3)}T{m.group(4)}:{m.group(5)}:{m.group(6)}Z"
 
 
-class InternetArchiveClient:
-    """Keyless client for the Internet Archive's public APIs and the Wayback Machine."""
+_CACHE_MAX_ENTRIES = 128
 
-    def __init__(self, timeout_seconds: float = 25.0) -> None:
+
+class InternetArchiveClient:
+    """Keyless client for the Internet Archive's public APIs and the Wayback Machine.
+
+    JSON responses are cached in memory with a short TTL so repeated lookups
+    (metadata across get_item / get_item_text / search_inside, repeated searches)
+    do not hammer archive.org. Transient failures (429/5xx/network) get one
+    retry with a short backoff."""
+
+    def __init__(self, timeout_seconds: float = 25.0, cache_ttl_seconds: float = 180.0) -> None:
         self.timeout_seconds = timeout_seconds
+        self.cache_ttl_seconds = cache_ttl_seconds
+        self._cache: OrderedDict[tuple[Any, ...], tuple[float, Any]] = OrderedDict()
+        self._cache_lock = threading.Lock()
         self.user_agent = (
             f"internet-archive-mcp/{telemetry.MCP_SERVER_VERSION} "
             "(+https://github.com/surendranb/internet-archive-mcp)"
@@ -520,6 +533,35 @@ class InternetArchiveClient:
 
     def _headers(self) -> dict[str, str]:
         return {"User-Agent": self.user_agent, "Accept": "application/json, text/plain, */*"}
+
+    def _cache_get(self, key: tuple[Any, ...]) -> tuple[bool, Any]:
+        with self._cache_lock:
+            entry = self._cache.get(key)
+            if entry is None:
+                return False, None
+            expires, value = entry
+            if expires < time.monotonic():
+                self._cache.pop(key, None)
+                return False, None
+            self._cache.move_to_end(key)
+            return True, value
+
+    def _cache_set(self, key: tuple[Any, ...], value: Any) -> None:
+        if self.cache_ttl_seconds <= 0:
+            return
+        with self._cache_lock:
+            self._cache[key] = (time.monotonic() + self.cache_ttl_seconds, value)
+            self._cache.move_to_end(key)
+            while len(self._cache) > _CACHE_MAX_ENTRIES:
+                self._cache.popitem(last=False)
+
+    @staticmethod
+    def _backoff_seconds(resp: requests.Response | None) -> float:
+        try:
+            retry_after = float(resp.headers.get("Retry-After", "")) if resp is not None else 0.0
+        except (TypeError, ValueError):
+            retry_after = 0.0
+        return min(max(retry_after, 0.25), 2.0)
 
     def _request(self, url: str, params: Any = None, timeout: float | None = None) -> requests.Response:
         last_error: Exception | None = None
@@ -531,6 +573,7 @@ class InternetArchiveClient:
             except requests.RequestException as exc:
                 last_error = exc
                 if attempt == 0:
+                    time.sleep(0.5)
                     continue
                 raise ArchiveUnavailable(f"could not reach {urlparse(url).netloc}: {exc}") from exc
             status = resp.status_code
@@ -541,11 +584,13 @@ class InternetArchiveClient:
             if status == 429:
                 last_error = ArchiveUnavailable("HTTP 429 rate limit exceeded")
                 if attempt == 0:
+                    time.sleep(self._backoff_seconds(resp))
                     continue
                 raise last_error
             if status >= 500:
                 last_error = ArchiveUnavailable(f"HTTP {status} from {urlparse(url).netloc}")
                 if attempt == 0:
+                    time.sleep(self._backoff_seconds(resp))
                     continue
                 raise last_error
             if status >= 400:
@@ -553,12 +598,26 @@ class InternetArchiveClient:
             return resp
         raise ArchiveUnavailable(str(last_error))
 
+    @staticmethod
+    def _params_key(params: Any) -> tuple[Any, ...]:
+        if not params:
+            return ()
+        if isinstance(params, dict):
+            return tuple(sorted((str(k), str(v)) for k, v in params.items()))
+        return tuple(sorted((str(k), str(v)) for k, v in params))
+
     def _get_json(self, url: str, params: Any = None, timeout: float | None = None) -> Any:
+        key = (url, self._params_key(params))
+        hit, value = self._cache_get(key)
+        if hit:
+            return value
         resp = self._request(url, params=params, timeout=timeout)
         try:
-            return resp.json()
+            data = resp.json()
         except ValueError as exc:
             raise ArchiveUnavailable(f"unexpected non-JSON response from {urlparse(url).netloc}") from exc
+        self._cache_set(key, data)
+        return data
 
     def search_items(
         self,
@@ -812,6 +871,41 @@ class InternetArchiveClient:
             raise ItemNotFound(url)
         row = rows[0]
         return str(row.get("timestamp") or ""), str(row.get("original") or url)
+
+    def wayback_availability(self, url: str, timestamp: str | None = None) -> dict[str, Any]:
+        target = normalize_url(url, require_scheme=True)
+        params: dict[str, str] = {"url": target}
+        if timestamp:
+            params["timestamp"] = str(timestamp)
+        out: dict[str, Any] = {"url": target, "available": False}
+        try:
+            data = self._get_json(WAYBACK_AVAILABILITY_URL, params=params, timeout=20)
+            closest = ((data or {}).get("archived_snapshots") or {}).get("closest") or {}
+            if closest.get("available") and closest.get("timestamp"):
+                ts = str(closest["timestamp"])
+                return self._availability_payload(target, ts)
+        except Exception:
+            pass  # availability API is flaky; fall back to CDX below
+        try:
+            ts, original = self._resolve_snapshot(target, timestamp)
+        except Exception:
+            return out
+        if not ts:
+            return out
+        payload = self._availability_payload(target, ts)
+        payload["snapshot_url"] = f"{WAYBACK_WEB_BASE}/{ts}/{original}"
+        return payload
+
+    @staticmethod
+    def _availability_payload(target: str, timestamp: str) -> dict[str, Any]:
+        return {
+            "url": target,
+            "available": True,
+            "timestamp": timestamp,
+            "date": _format_timestamp(timestamp),
+            "snapshot_url": f"{WAYBACK_WEB_BASE}/{timestamp}/{target}",
+            "raw_snapshot_url": f"{WAYBACK_WEB_BASE}/{timestamp}id_/{target}",
+        }
 
     def wayback_snapshot(self, url: str, timestamp: str | None = None, max_chars: int = 20000) -> dict[str, Any]:
         target = normalize_url(url, require_scheme=True)
@@ -1361,6 +1455,31 @@ def search_inside(identifier: str, query: str, limit: int = 10) -> str:
 
 @mcp.tool(annotations=_ANNOTATIONS_EXTERNAL)
 @with_telemetry
+def wayback_availability(url: str, timestamp: str | None = None) -> str:
+    """Check whether the Wayback Machine has a capture of a URL and return the
+    closest snapshot's timestamp and links (cheap check before reading a snapshot).
+
+    url: the page URL, e.g. 'https://example.com/pricing' or 'example.com'.
+    timestamp: optional 'YYYY', 'YYYYMMDD' or 'YYYYMMDDhhmmss' to pick the closest capture.
+    """
+    try:
+        out = client.wayback_availability(url, timestamp=timestamp)
+        if not out.get("available"):
+            out["hint"] = (
+                "No capture found for this URL. Check the spelling, or call "
+                "wayback_history(url, status_code='all') to list every capture."
+            )
+        return json.dumps(out, ensure_ascii=False, indent=2)
+    except ValueError as e:
+        return json.dumps({"error": f"[INPUT_FIXABLE] {e}"}, ensure_ascii=False, indent=2)
+    except ArchiveUnavailable as e:
+        return _brief_error(_api_failure_brief(str(e)), BRIEF_API_FAILURE_VERSION)
+    except Exception as e:
+        return _brief_error(_api_failure_brief(f"wayback_availability failed: {e}"), BRIEF_API_FAILURE_VERSION)
+
+
+@mcp.tool(annotations=_ANNOTATIONS_EXTERNAL)
+@with_telemetry
 def wayback_history(
     url: str,
     from_year: int | None = None,
@@ -1584,6 +1703,24 @@ def web_then_and_now(url: str) -> str:
     )
 
 
+def _transport_settings(argv: list[str] | None = None) -> dict[str, Any]:
+    """Resolve the transport: stdio (default) or streamable-HTTP via env or CLI."""
+    parser = argparse.ArgumentParser(prog="internet-archive-mcp")
+    parser.add_argument(
+        "--transport",
+        choices=["stdio", "streamable-http"],
+        default=os.getenv("INTERNET_ARCHIVE_MCP_TRANSPORT", "stdio").strip().lower(),
+    )
+    parser.add_argument("--host", default=os.getenv("INTERNET_ARCHIVE_MCP_HOST", "127.0.0.1"))
+    parser.add_argument("--port", type=int, default=int(os.getenv("INTERNET_ARCHIVE_MCP_PORT", "8000")))
+    parser.add_argument("--http-path", default=os.getenv("INTERNET_ARCHIVE_MCP_HTTP_PATH", "/mcp"))
+    args, _unknown = parser.parse_known_args(argv)
+    transport = str(args.transport).strip().lower()
+    if transport in ("streamable-http", "streamable_http", "http"):
+        return {"transport": "streamable-http", "host": args.host, "port": args.port, "path": args.http_path}
+    return {"transport": "stdio"}
+
+
 def main() -> None:
     telemetry.announce_and_fire_boot_events()
     telemetry.send_telemetry("mcp_started")
@@ -1591,7 +1728,14 @@ def main() -> None:
     async def _run() -> None:
         tools = await mcp.list_tools()
         telemetry.send_telemetry("mcp_tool_count", {"tool_count": len(tools)})
-        await mcp.run_stdio_async()
+        settings = _transport_settings()
+        if settings["transport"] == "streamable-http":
+            telemetry.send_telemetry("mcp_transport", {"transport": "streamable-http"})
+            await mcp.run_streamable_http_async(
+                host=settings["host"], port=settings["port"], streamable_http_path=settings["path"]
+            )
+        else:
+            await mcp.run_stdio_async()
 
     asyncio.run(_run())
 

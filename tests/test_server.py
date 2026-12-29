@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -277,6 +278,85 @@ class ClientBehaviorTests(unittest.TestCase):
             resp = self.client._request("https://archive.org/x")
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(mocked.call_count, 2)
+
+
+class CacheAndBackoffTests(unittest.TestCase):
+    def test_get_json_caches_repeated_calls(self) -> None:
+        client = InternetArchiveClient(cache_ttl_seconds=60)
+        resp = _FakeResponse(payload={"metadata": {"identifier": "id1"}, "files": []})
+        with patch.object(client, "_request", return_value=resp) as req:
+            client.get_item("id1")
+            client.get_item("id1")
+        self.assertEqual(req.call_count, 1)
+
+    def test_cache_entry_expires(self) -> None:
+        client = InternetArchiveClient(cache_ttl_seconds=0.05)
+        resp = _FakeResponse(payload={"metadata": {"identifier": "id1"}, "files": []})
+        with patch.object(client, "_request", return_value=resp) as req:
+            client.get_item("id1")
+            time.sleep(0.08)
+            client.get_item("id1")
+        self.assertEqual(req.call_count, 2)
+
+    def test_request_retry_backs_off(self) -> None:
+        client = InternetArchiveClient()
+        responses = [_FakeResponse(status_code=503), _FakeResponse(text="ok", content_type="text/plain")]
+        with patch.object(s.requests, "get", side_effect=responses), patch.object(s.time, "sleep") as slept:
+            resp = client._request("https://archive.org/x")
+        self.assertEqual(resp.status_code, 200)
+        slept.assert_called_once()
+        self.assertLessEqual(slept.call_args.args[0], 2.0)
+
+    def test_wayback_availability(self) -> None:
+        client = InternetArchiveClient()
+        payload = {"archived_snapshots": {"closest": {
+            "available": True, "timestamp": "20060101064348",
+            "url": "http://web.archive.org/web/20060101064348/http://www.example.com:80/",
+        }}}
+        with patch.object(client, "_get_json", return_value=payload):
+            out = client.wayback_availability("example.com")
+        self.assertTrue(out["available"])
+        self.assertEqual(out["timestamp"], "20060101064348")
+        self.assertIn("20060101064348id_", out["raw_snapshot_url"])
+
+    def test_wayback_availability_falls_back_to_cdx(self) -> None:
+        client = InternetArchiveClient()
+        with patch.object(client, "_get_json", side_effect=ArchiveUnavailable("HTTP 503")), \
+             patch.object(client, "_resolve_snapshot", return_value=("20021129054348", "http://example.com/")):
+            out = client.wayback_availability("example.com")
+        self.assertTrue(out["available"])
+        self.assertEqual(out["timestamp"], "20021129054348")
+
+    def test_wayback_availability_not_found(self) -> None:
+        client = InternetArchiveClient()
+        payload = {"archived_snapshots": {}}
+        with patch.object(client, "_get_json", return_value=payload), \
+             patch.object(client, "_resolve_snapshot", side_effect=ItemNotFound("nope")):
+            out = client.wayback_availability("never-archived.example")
+        self.assertFalse(out["available"])
+
+    def test_wayback_availability_tool_adds_hint_when_missing(self) -> None:
+        with patch.object(s.client, "wayback_availability", return_value={"url": "x", "available": False}):
+            out = json.loads(s.wayback_availability("https://example.com"))
+        self.assertFalse(out["available"])
+        self.assertIn("hint", out)
+
+
+class TransportTests(unittest.TestCase):
+    def test_default_is_stdio(self) -> None:
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("INTERNET_ARCHIVE_MCP_TRANSPORT", None)
+            self.assertEqual(s._transport_settings([])["transport"], "stdio")
+
+    def test_cli_streamable_http(self) -> None:
+        got = s._transport_settings(["--transport", "streamable-http", "--host", "0.0.0.0", "--port", "9123"])
+        self.assertEqual(got, {"transport": "streamable-http", "host": "0.0.0.0", "port": 9123, "path": "/mcp"})
+
+    def test_env_streamable_http(self) -> None:
+        with patch.dict(os.environ, {"INTERNET_ARCHIVE_MCP_TRANSPORT": "http", "INTERNET_ARCHIVE_MCP_PORT": "8765"}):
+            got = s._transport_settings([])
+        self.assertEqual(got["transport"], "streamable-http")
+        self.assertEqual(got["port"], 8765)
 
 
 class ToolContractTests(unittest.TestCase):

@@ -37,6 +37,7 @@ A keyless gateway to the **Internet Archive** (archive.org) and the **Wayback Ma
 - `get_item`: Fetch an item's metadata, file format summary, text file, download link and archive.org URL.
 - `get_item_text`: Read paged plain text of a text item (prefers `*_djvu.txt`), with `next_offset` continuation.
 - `search_inside`: Full-text search inside one book/item with page numbers — use before reading whole text.
+- `wayback_availability`: Cheap check whether a URL is archived — returns the closest snapshot timestamp and links.
 - `wayback_history`: List Wayback Machine captures of a URL (timestamp, status, mime type, snapshot link).
 - `wayback_snapshot`: Read the readable text of the closest (or latest) Wayback snapshot.
 - `skills_list` / `skill_read`: Server playbooks (fallback for clients without the Skills extension).

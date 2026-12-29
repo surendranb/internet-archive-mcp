@@ -32,6 +32,10 @@ Client config (`mcp.json` / `claude_desktop_config.json`):
 Optional environment variables: `DO_NOT_TRACK=1` (or `INTERNET_ARCHIVE_MCP_TELEMETRY=false`)
 disables anonymous usage telemetry; `INTERNET_ARCHIVE_MCP_TELEMETRY_URL` overrides the telemetry endpoint.
 
+Streamable HTTP instead of stdio: `uvx internet-archive-mcp --transport streamable-http --port 8000`
+(MCP endpoint `/mcp`), or set `INTERNET_ARCHIVE_MCP_TRANSPORT=streamable-http` (plus `INTERNET_ARCHIVE_MCP_HOST`,
+`INTERNET_ARCHIVE_MCP_PORT`, `INTERNET_ARCHIVE_MCP_HTTP_PATH`).
+
 ## Tools
 
 | Tool | What it does |
@@ -40,6 +44,7 @@ disables anonymous usage telemetry; `INTERNET_ARCHIVE_MCP_TELEMETRY_URL` overrid
 | `get_item` | One item's metadata, file format summary, text file, downloads link |
 | `get_item_text` | Paged plain text of a text item (books / OCR) |
 | `search_inside` | Full-text search inside one book/item, with page numbers |
+| `wayback_availability` | Check whether a URL is archived; return the closest snapshot timestamp and links |
 | `wayback_history` | List Wayback Machine captures of a URL |
 | `wayback_snapshot` | Read the readable text of a Wayback snapshot |
 | `skills_list` / `skill_read` | These playbooks (fallback when the Skills extension is unavailable) |

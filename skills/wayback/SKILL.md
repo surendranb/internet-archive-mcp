@@ -6,16 +6,18 @@ version: 1.0.0
 
 # Exploring the Wayback Machine
 
-Two tools cover archived web pages:
+Three tools cover archived web pages:
 
 | Tool | Parameters | What you get |
 | --- | --- | --- |
+| `wayback_availability` | `url`, `timestamp`? | `{"available": true, "timestamp", "date", "snapshot_url", "raw_snapshot_url"}` or `{"available": false, "hint"}` |
 | `wayback_history` | `url`, `from_year`?, `to_year`?, `limit` (1–100, default 20), `collapse` (`digest` default / `timestamp` / `urlkey` / `none`), `status_code` (`200` default / `all`) | `{"url", "count", "has_more", "snapshots": [{"timestamp", "date", "url", "status", "mimetype", "digest", "length", "snapshot_url"}]}` |
 | `wayback_snapshot` | `url`, `timestamp`? (`YYYY`, `YYYYMMDD`, `YYYYMMDDhhmmss`), `max_chars` (500–50000, default 20000), `intent` | `{"timestamp", "date", "snapshot_url", "raw_snapshot_url", "status_code", "content_type", "total_chars"?, "truncated"?, "text"}` |
 
 ## When to use which
 
-- Use **`wayback_history`** to answer "was this URL ever archived?" / "when did it change?".
+- Use **`wayback_availability`** for a cheap "is this URL archived?" check; it returns the closest snapshot.
+- Use **`wayback_history`** to answer "when did it change?".
   It returns captures in chronological order; `collapse="digest"` (default) collapses
   captures whose content did not change, so you see change points rather than every crawl.
 - Use **`wayback_snapshot`** to actually read a capture. Without `timestamp`, it returns
