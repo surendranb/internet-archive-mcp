@@ -2,7 +2,10 @@ name = "internet-archive-mcp-site"
 main = "worker.js"
 compatibility_date = "2026-08-01"
 
-routes = [{ pattern = "internet-archive.builditwithai.xyz", custom_domain = true }]
+routes = [
+  { pattern = "internet-archive.builditwithai.xyz", custom_domain = true },
+  { pattern = "internet-archive-mcp.builditwithai.xyz", custom_domain = true },
+]
 
 [assets]
 directory = "./"
