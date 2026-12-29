@@ -11,3 +11,4 @@ project.md
 benchmark_results.json
 .ruff_cache/
 .wrangler/
+website/node_modules/

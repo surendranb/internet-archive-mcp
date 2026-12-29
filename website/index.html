@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Internet Archive MCP Server: Search, Read &amp; Wayback</title>
+<meta name="description" content="Keyless Internet Archive MCP server for AI agents: search archive.org items, read books, and explore the Wayback Machine." />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .navitem { display: block; font-size: 13px; padding: 5px 10px; border-radius: 6px; color: #5f6368; text-decoration: none; transition: all 0.15s ease; }
+  .navitem:hover { background: #ecece7; color: #111318; }
+  .kicker { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #747982; font-weight: 600; }
+  .card { background: #ffffff; border: 1px solid #e5e6e4; border-radius: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+  
+  /* Prose Typography for Markdown content */
+  .article-body h2 { font-size: 1.55rem; font-weight: 800; color: #111318; letter-spacing: -0.025em; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+  .article-body h3 { font-size: 1.05rem; font-weight: 700; color: #111318; letter-spacing: -0.015em; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+  .article-body p { margin-bottom: 1rem; }
+  .article-body ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 1rem; }
+  .article-body ul li { margin-bottom: 0.35rem; }
+  .article-body pre { background: #fbfbfa; border: 1px solid #e5e6e4; border-radius: 8px; padding: 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5; color: #474b52; margin: 1rem 0; }
+  .article-body code:not(pre code) { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #ecece7; padding: 2px 6px; border-radius: 4px; }
+  .article-body a { color: #315cf5; text-decoration: underline; text-underline-offset: 2px; }
+  .article-body hr { border: 0; border-top: 1px solid #e5e6e4; margin: 3.5rem 0; }
+</style>
+</head>
+<body class="bg-[#f6f6f3] text-[#111318] antialiased selection:bg-[#315cf5]/15 selection:text-[#111318]">
+
+<!-- HEADER -->
+<header class="border-b border-[#e5e6e4] bg-[#fbfbfa] sticky top-0 z-40 backdrop-blur-md bg-opacity-95">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <a href="https://builditwithai.xyz" class="mono text-sm font-bold tracking-tight text-[#111318]">builditwithai<span class="text-[#315cf5]">.xyz</span></a>
+      <span class="text-xs text-[#9aa0a6]">/</span>
+      <span class="mono text-xs text-[#5f6368]">internet-archive-mcp</span>
+    </div>
+    <div class="flex items-center gap-4 text-xs mono text-[#5f6368]">
+      <span class="hidden md:inline">Item Search · Full-Text Inside · Paged Text · Wayback Machine</span>
+      <a href="https://github.com/surendranb/internet-archive-mcp-server" target="_blank" rel="noreferrer" class="text-[#315cf5] hover:underline font-medium">github/internet-archive-mcp</a>
+    </div>
+  </div>
+</header>
+
+<!-- ARTICLE CONTAINER -->
+<article class="max-w-7xl mx-auto px-6 pt-12 pb-24">
+  
+  <!-- HERO HEADER -->
+  <header class="max-w-4xl mb-12">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="kicker text-[#315cf5]">INTERNET ARCHIVE MCP</span>
+      <span class="text-xs text-[#9aa0a6]">·</span>
+      <span class="mono text-xs text-[#747982]">Keyless Archive Access</span>
+    </div>
+    
+    <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#111318] leading-[1.12]">
+      Internet Archive MCP Server: Search, Read &amp; Wayback
+    </h1>
+    
+    
+    <p class="mt-5 text-xl text-[#5f6368] leading-relaxed font-normal">
+      Give AI agents a keyless front door to archive.org: search millions of texts, films, audio recordings and software titles, full-text search inside a book, read paged OCR text, and pull readable snapshots from the Wayback Machine — all in small, structured JSON.
+    </p>
+    
+
+    <!-- METADATA CHIPS -->
+    
+    <div class="mt-6 flex flex-wrap gap-2 text-xs mono text-[#5f6368]">
+      
+      <span class="px-2.5 py-1 bg-[#ecece7] rounded-md">MCP 2.0</span>
+      
+      <span class="px-2.5 py-1 bg-[#ecece7] rounded-md">Skills Extension</span>
+      
+      <span class="px-2.5 py-1 bg-[#ecece7] rounded-md">Zero API Keys</span>
+      
+      <span class="px-2.5 py-1 bg-[#ecece7] rounded-md">PyPI: internet-archive-mcp</span>
+      
+      <span class="px-2.5 py-1 bg-[#ecece7] rounded-md">Wayback Machine</span>
+      
+    </div>
+    
+  </header>
+
+  <!-- 2-COLUMN LAYOUT -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+    
+    <!-- LEFT SIDEBAR: Table of Contents -->
+    <aside class="hidden lg:block lg:col-span-3 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-2">
+      <nav class="space-y-4 text-xs border-l border-[#e5e6e4] pl-3 py-1">
+        <div class="kicker text-[10px] text-[#9aa0a6] px-2 mb-1">Navigation</div>
+        
+        <a class="navitem" href="#quickstart">1. Quickstart</a>
+        
+        <a class="navitem" href="#why">2. Why This Server</a>
+        
+        <a class="navitem" href="#agent-setup">3. Agent Configuration</a>
+        
+        <a class="navitem" href="#tools-reference">4. Tool &amp; Parameter Reference</a>
+        
+        <a class="navitem" href="#reading-ladder">5. The Reading Ladder</a>
+        
+        <a class="navitem" href="#wayback">6. Wayback Machine</a>
+        
+      </nav>
+    </aside>
+
+    <!-- RIGHT MAIN CONTENT -->
+    <div class="lg:col-span-9 max-w-4xl w-full article-body space-y-16 text-[15.5px] leading-[1.75] text-[#111318]/90">
+      <section id="quickstart" class="space-y-6">
+<div class="kicker">01 / Getting Started</div>
+<h2>Quickstart</h2>
+<p>Run <code>internet-archive-mcp</code> locally with zero configuration — no account, no API key:</p>
+<pre><code class="language-bash"># Run with uvx (Python)
+uvx internet-archive-mcp
+
+# Or with the npm bridge
+npx -y @surendranb/internet-archive-mcp
+</code></pre>
+</section>
+<hr>
+<section id="why" class="space-y-6">
+<div class="kicker">02 / Architecture</div>
+<h2>Why This Server</h2>
+<p>Models cannot fetch archive.org items from their weights, and raw archive pages are heavy HTML.
+This server turns archive.org's public APIs into small structured projections:</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+<div class="p-3.5 bg-[#fbfbfa] rounded-lg border border-[#e5e6e4] space-y-1">
+<b>1. Item Search</b>
+<p class="text-[#747982] leading-relaxed !mb-0">Solr-style queries with media type, collection, creator, year and language filters, sorted and paged.</p>
+</div>
+<div class="p-3.5 bg-[#fbfbfa] rounded-lg border border-[#e5e6e4] space-y-1">
+<b>2. Full-Text Search Inside</b>
+<p class="text-[#747982] leading-relaxed !mb-0">Find the passage about a name or event inside a book — with page numbers — without reading the whole book.</p>
+</div>
+<div class="p-3.5 bg-[#fbfbfa] rounded-lg border border-[#e5e6e4] space-y-1">
+<b>3. Paged Plain Text</b>
+<p class="text-[#747982] leading-relaxed !mb-0">Read OCR text in chunks (<code>offset</code> / <code>next_offset</code>), and get clear guidance for lending-restricted items.</p>
+</div>
+<div class="p-3.5 bg-[#fbfbfa] rounded-lg border border-[#e5e6e4] space-y-1">
+<b>4. Wayback Machine</b>
+<p class="text-[#747982] leading-relaxed !mb-0">List capture history for a URL and read the closest snapshot as readable text.</p>
+</div>
+</div>
+</section>
+<hr>
+<section id="agent-setup" class="space-y-6">
+<div class="kicker">03 / Agent Configuration</div>
+<h2>Agent Configuration</h2>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;internet-archive&quot;: {
+      &quot;command&quot;: &quot;uvx&quot;,
+      &quot;args&quot;: [&quot;internet-archive-mcp&quot;]
+    }
+  }
+}
+</code></pre>
+<p>Or install as an Antigravity plugin:</p>
+<pre><code class="language-bash">agy plugin install https://github.com/surendranb/internet-archive-mcp
+</code></pre>
+</section>
+<hr>
+<section id="tools-reference" class="space-y-6">
+<div class="kicker">04 / Reference</div>
+<h2>Tool &amp; Parameter Reference</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Parameters</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>search_items</code></td>
+<td><code>query</code>, <code>mediatype</code>, <code>collection</code>, <code>creator</code>, <code>year_from</code>, <code>year_to</code>, <code>language</code>, <code>sort</code>, <code>limit</code>, <code>page</code>, <code>intent</code></td>
+<td><code>total</code>, <code>results[]</code> (identifier, title, mediatype, year, creator, downloads, collections, url)</td>
+</tr>
+<tr>
+<td><code>get_item</code></td>
+<td><code>identifier</code>, <code>include_files</code>, <code>file_limit</code>, <code>intent</code></td>
+<td>title, creator, date, description, subjects, formats, text_file, url</td>
+</tr>
+<tr>
+<td><code>search_inside</code></td>
+<td><code>identifier</code>, <code>query</code>, <code>limit</code></td>
+<td><code>indexed</code>, <code>total_matches</code>, <code>matches[]</code> (text, page)</td>
+</tr>
+<tr>
+<td><code>get_item_text</code></td>
+<td><code>identifier</code>, <code>file_name</code>, <code>offset</code>, <code>max_chars</code></td>
+<td><code>total_chars</code>, <code>returned_chars</code>, <code>truncated</code>, <code>text</code>, <code>next_offset</code></td>
+</tr>
+<tr>
+<td><code>wayback_availability</code></td>
+<td><code>url</code>, <code>timestamp</code></td>
+<td><code>available</code>, <code>timestamp</code>, <code>date</code>, <code>snapshot_url</code></td>
+</tr>
+<tr>
+<td><code>wayback_history</code></td>
+<td><code>url</code>, <code>from_year</code>, <code>to_year</code>, <code>limit</code>, <code>collapse</code>, <code>status_code</code></td>
+<td><code>snapshots[]</code> (timestamp, date, status, mimetype, snapshot_url)</td>
+</tr>
+<tr>
+<td><code>wayback_snapshot</code></td>
+<td><code>url</code>, <code>timestamp</code>, <code>max_chars</code>, <code>intent</code></td>
+<td><code>timestamp</code>, <code>snapshot_url</code>, <code>content_type</code>, <code>text</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<hr>
+<section id="reading-ladder" class="space-y-6">
+<div class="kicker">05 / Workflow</div>
+<h2>The Reading Ladder</h2>
+<ol>
+<li><code>search_items(query=&quot;alice in wonderland&quot;, mediatype=&quot;texts&quot;)</code> → copy an <code>identifier</code> verbatim.</li>
+<li><code>get_item(identifier)</code> → see whether it has a <code>text_file</code> and what formats exist.</li>
+<li><code>search_inside(identifier, &quot;tea party&quot;)</code> → matching passages + page numbers.</li>
+<li><code>get_item_text(identifier, offset=0, max_chars=4000)</code> → paged text when you need full context.</li>
+</ol>
+</section>
+<hr>
+<section id="wayback" class="space-y-6">
+<div class="kicker">06 / Wayback</div>
+<h2>Wayback Machine</h2>
+<pre><code class="language-text">wayback_history(&quot;example.com&quot;, from_year=2005, to_year=2005)
+wayback_snapshot(&quot;example.com&quot;, timestamp=&quot;2005&quot;, intent=&quot;what the homepage said&quot;)
+</code></pre>
+<p><code>wayback_history</code> collapses unchanged captures by content digest by default; pass
+<code>status_code=&quot;all&quot;</code> to include redirects and errors.</p>
+</section>
+
+    </div>
+  </div>
+
+</article>
+
+<!-- FOOTER -->
+<footer class="border-t border-[#e5e6e4] bg-[#fbfbfa] py-12 mt-24 text-xs text-[#747982] mono">
+  <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div>
+      <span>Part of <a href="https://builditwithai.xyz" class="text-[#315cf5] hover:underline font-semibold">BuildItWithAI Studio</a> by <a href="https://surendranb.com" class="hover:underline">Surendran</a></span>
+    </div>
+    <div class="flex items-center gap-6">
+      <a href="https://github.com/surendranb/internet-archive-mcp-server" class="hover:underline">GitHub</a>
+      <a href="https://www.npmjs.com/package/internet-archive-mcp" class="hover:underline">npm</a>
+      <a href="https://pypi.org/project/internet-archive-mcp/" class="hover:underline">PyPI</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
