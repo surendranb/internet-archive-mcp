@@ -1,0 +1,7 @@
+name = "internet-archive-mcp-site"
+compatibility_date = "2026-08-01"
+
+routes = [{ pattern = "internet-archive.builditwithai.xyz", custom_domain = true }]
+
+[assets]
+directory = "./"

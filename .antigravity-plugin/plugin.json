@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "internet-archive",
+  "displayName": "Internet Archive",
+  "version": "0.1.0",
+  "description": "Search and read Internet Archive items (texts, audio, movies, software, images) and explore Wayback Machine snapshots — keyless.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Find a digitized 1920s edition of Alice in Wonderland and quote the tea-party scene",
+    "List old educational films about hygiene in the Prelinger collection",
+    "What did example.com's homepage say in 2005? Use the Wayback Machine"
+  ],
+  "author": {
+    "name": "Surendran B",
+    "url": "https://github.com/surendranb"
+  },
+  "homepage": "https://internet-archive.builditwithai.xyz",
+  "repository": "https://github.com/surendranb/internet-archive-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "internet-archive",
+    "archive.org",
+    "wayback-machine",
+    "books",
+    "research",
+    "search"
+  ]
+}

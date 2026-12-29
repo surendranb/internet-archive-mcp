@@ -1,0 +1,13 @@
+.venv/
+.pycache/
+__pycache__/
+*.egg-info/
+.DS_Store
+.pytest_cache/
+build/
+dist/
+project.md
+.agents/
+benchmark_results.json
+.ruff_cache/
+.wrangler/

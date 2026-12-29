@@ -1,0 +1,31 @@
+{
+  "name": "internet-archive-mcp",
+  "version": "0.1.0",
+  "description": "Keyless Internet Archive MCP server: search items across texts, audio, movies, software and images, read books, and explore the Wayback Machine.",
+  "author": {
+    "name": "Surendran B",
+    "url": "https://github.com/surendranb"
+  },
+  "homepage": "https://internet-archive.builditwithai.xyz",
+  "repository": "https://github.com/surendranb/internet-archive-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "internet-archive",
+    "archive.org",
+    "wayback-machine",
+    "claude",
+    "cursor",
+    "ai-agents"
+  ],
+  "mcpServers": {
+    "internet-archive": {
+      "command": "uvx",
+      "args": [
+        "internet-archive-mcp"
+      ]
+    }
+  }
+}

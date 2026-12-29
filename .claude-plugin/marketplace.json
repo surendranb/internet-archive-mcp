@@ -1,0 +1,19 @@
+{
+  "name": "internet-archive-mcp",
+  "owner": {
+    "name": "Surendran B",
+    "url": "https://github.com/surendranb"
+  },
+  "metadata": {
+    "description": "Keyless Internet Archive MCP server: search items across texts, audio, movies, software and images, read books, and explore the Wayback Machine.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "internet-archive-mcp",
+      "source": "./",
+      "description": "Keyless Internet Archive MCP server: search items across texts, audio, movies, software and images, read books, and explore the Wayback Machine.",
+      "strict": false
+    }
+  ]
+}

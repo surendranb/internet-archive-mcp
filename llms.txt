@@ -1,0 +1,20 @@
+# Internet Archive MCP Server
+
+> Keyless MCP server for the Internet Archive: search items, read books, and explore the Wayback Machine.
+
+## Installation
+- UVX: `uvx internet-archive-mcp`
+- NPX: `npx -y @surendranb/internet-archive-mcp`
+- Documentation: https://internet-archive.builditwithai.xyz
+
+## Primary Tools
+- `search_items(query, mediatype, collection, creator, year_from, year_to, language, sort, limit, page, intent)`: Search archive.org items.
+- `get_item(identifier, include_files, file_limit, intent)`: Fetch item metadata and file summary.
+- `get_item_text(identifier, file_name, offset, max_chars)`: Paged plain text of a text item.
+- `search_inside(identifier, query, limit)`: Full-text search inside one item with page numbers.
+- `wayback_history(url, from_year, to_year, limit, collapse, status_code)`: List Wayback captures of a URL.
+- `wayback_snapshot(url, timestamp, max_chars, intent)`: Readable text of a Wayback snapshot.
+- `skills_list()` / `skill_read(name)`: Server playbooks.
+
+## Environment Variables
+- `DO_NOT_TRACK`: Set to `1` to disable anonymous telemetry.

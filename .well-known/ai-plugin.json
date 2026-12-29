@@ -1,0 +1,17 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "Internet Archive MCP Server",
+  "name_for_model": "internet_archive_mcp",
+  "description_for_human": "Search and read Internet Archive items (texts, audio, movies, software, images) and explore the Wayback Machine — keyless.",
+  "description_for_model": "Internet Archive MCP Server: keyless access to archive.org items (advanced search, metadata, full-text search inside books, paged plain text) and the Wayback Machine (capture history + readable snapshots). Tools available: search_items, get_item, get_item_text, search_inside, wayback_history, wayback_snapshot, skill_read, skills_list",
+  "auth": {
+    "type": "none"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://internet-archive.builditwithai.xyz/openapi.json"
+  },
+  "logo_url": "https://internet-archive.builditwithai.xyz/logo.png",
+  "contact_email": "support@builditwithai.xyz",
+  "legal_info_url": "https://internet-archive.builditwithai.xyz/legal"
+}

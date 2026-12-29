@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "internet-archive": {
+      "command": "uvx",
+      "args": [
+        "internet-archive-mcp"
+      ]
+    }
+  }
+}
