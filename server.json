@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.surendranb/internet-archive-mcp",
   "title": "Internet Archive",
-  "description": "Search and read Internet Archive items (texts, audio, movies, software, images) and explore the Wayback Machine — keyless.",
+  "description": "Search and read Internet Archive items (texts, audio, film, software) and the Wayback Machine.",
   "repository": {
     "url": "https://github.com/surendranb/internet-archive-mcp",
     "source": "github"
