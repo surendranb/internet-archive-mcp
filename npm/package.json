@@ -1,0 +1,40 @@
+{
+  "name": "@surendranb/internet-archive-mcp",
+  "version": "0.1.0",
+  "description": "Keyless Internet Archive MCP server: search archive.org items, read books, and explore the Wayback Machine. Spawns the Python package through uvx with full stdio passthrough.",
+  "main": "bin/index.js",
+  "bin": {
+    "internet-archive-mcp": "bin/index.js",
+    "internet-archive-mcp-server": "bin/index.js"
+  },
+  "mcpName": "io.github.surendranb/internet-archive-mcp",
+  "scripts": {
+    "test": "node bin/index.js --help"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "internet-archive",
+    "archive.org",
+    "wayback-machine",
+    "books",
+    "research",
+    "ai-agent",
+    "anthropic",
+    "claude",
+    "claude-code"
+  ],
+  "author": "Surendran B <reachsuren@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/surendranb/internet-archive-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/surendranb/internet-archive-mcp/issues"
+  },
+  "homepage": "https://internet-archive.builditwithai.xyz",
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
